@@ -245,12 +245,12 @@
 "install_success_desc" = "Controleer je startscherm, de app wordt geïnstalleerd...";
 "install_contact_author" = "Neem bij problemen contact op met ontwikkelaar pxx917144686";
 "install_start_failed" = "Kan installatie niet starten";
-"install_auto_started" = "✅ Installatieprogramma gestart...";
+"install_auto_started" = "Installatieprogramma gestart...";
 "install_manual_triggering" = "Handmatige installatie wordt geactiveerd...";
-"install_manual_started" = "✅ Handmatige installatie gestart";
-"install_manual_failed" = "❌ Handmatige installatie mislukt: ";
+"install_manual_started" = "Handmatige installatie gestart";
+"install_manual_failed" = "Handmatige installatie mislukt: ";
 "retry_install" = "Installatie opnieuw proberen";
-"view_source_code" = "👉 Broncode bekijken";
+"view_source_code" = "Broncode bekijken";
 "file_size_x" = "Bestandsgrootte: %@";
 "file_saved_to" = "Bestand opgeslagen in:";
 "preparing" = "Voorbereiden...";

@@ -245,12 +245,12 @@
 "install_success_desc" = "ตรวจสอบหน้าจอโฮมของคุณ แอปกำลังติดตั้ง...";
 "install_contact_author" = "หากพบปัญหาโปรดติดต่อผู้พัฒนา pxx917144686";
 "install_start_failed" = "ไม่สามารถเริ่มติดตั้งได้";
-"install_auto_started" = "✅ เปิดโปรแกรมติดตั้งแล้ว...";
+"install_auto_started" = "เปิดโปรแกรมติดตั้งแล้ว...";
 "install_manual_triggering" = "กำลังเรียกใช้การติดตั้งด้วยตนเอง...";
-"install_manual_started" = "✅ เริ่มการติดตั้งด้วยตนเองแล้ว";
-"install_manual_failed" = "❌ การติดตั้งด้วยตนเองล้มเหลว: ";
+"install_manual_started" = "เริ่มการติดตั้งด้วยตนเองแล้ว";
+"install_manual_failed" = "การติดตั้งด้วยตนเองล้มเหลว: ";
 "retry_install" = "ลองติดตั้งใหม่";
-"view_source_code" = "👉 ดูซอร์สโค้ด";
+"view_source_code" = "ดูซอร์สโค้ด";
 "file_size_x" = "ขนาดไฟล์: %@";
 "file_saved_to" = "บันทึกไฟล์ไว้ที่:";
 "preparing" = "กำลังเตรียม...";

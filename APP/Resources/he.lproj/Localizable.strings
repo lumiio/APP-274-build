@@ -245,12 +245,12 @@
 "install_success_desc" = "בדוק במסך הבית, האפליקציה מותקנת...";
 "install_contact_author" = "פנה למפתח pxx917144686 אם אתה נתקל בבעיות";
 "install_start_failed" = "התחלת ההתקנה נכשלה";
-"install_auto_started" = "✅ המתקין הופעל...";
+"install_auto_started" = "המתקין הופעל...";
 "install_manual_triggering" = "מפעיל התקנה ידנית...";
-"install_manual_started" = "✅ התקנה ידנית הופעלה";
-"install_manual_failed" = "❌ ההתקנה הידנית נכשלה: ";
+"install_manual_started" = "התקנה ידנית הופעלה";
+"install_manual_failed" = "ההתקנה הידנית נכשלה: ";
 "retry_install" = "נסה שוב להתקין";
-"view_source_code" = "👉 צפה בקוד מקור";
+"view_source_code" = "צפה בקוד מקור";
 "file_size_x" = "גודל קובץ: %@";
 "file_saved_to" = "הקובץ נשמר ב:";
 "preparing" = "מכין...";

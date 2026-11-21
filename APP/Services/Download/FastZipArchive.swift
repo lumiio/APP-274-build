@@ -15,6 +15,11 @@ extension Data {
                (UInt32(self[offset + 2]) << 16) |
                (UInt32(self[offset + 3]) << 24)
     }
+
+    func loadLEUInt64(at offset: Int) -> UInt64 {
+        guard offset + 8 <= count else { return 0 }
+        return UInt64(loadLEUInt32(at: offset)) | (UInt64(loadLEUInt32(at: offset + 4)) << 32)
+    }
 }
 
 @objcMembers
@@ -297,15 +302,15 @@ final class FastZipArchive: NSObject, @unchecked Sendable {
         let lastModTime: UInt16
         let lastModDate: UInt16
         let crc32: UInt32
-        let compressedSize: UInt32
-        let uncompressedSize: UInt32
+        let compressedSize: UInt64
+        let uncompressedSize: UInt64
         let filenameLength: UInt16
         let extraFieldLength: UInt16
         let commentLength: UInt16
         let diskNumberStart: UInt16
         let internalAttrs: UInt16
         let externalAttrs: UInt32
-        let localHeaderOffset: UInt32
+        let localHeaderOffset: UInt64
         let filename: String
         let extraField: Data
         let comment: String
@@ -315,12 +320,13 @@ final class FastZipArchive: NSObject, @unchecked Sendable {
         let signature: UInt32
         let diskNumber: UInt16
         let centralDirDisk: UInt16
-        let entriesOnDisk: UInt16
-        let totalEntries: UInt16
-        let centralDirSize: UInt32
-        let centralDirOffset: UInt32
+        let entriesOnDisk: Int
+        let totalEntries: Int
+        let centralDirSize: UInt64
+        let centralDirOffset: UInt64
         let commentLength: UInt16
         let fileOffset: Int
+        let isZip64: Bool
     }
 
     static func findEndOfCentralDirectory(in data: Data) -> EndOfCentralDirectory? {
@@ -342,120 +348,215 @@ final class FastZipArchive: NSObject, @unchecked Sendable {
         guard data.count >= 22 else { return nil }
 
         let searchLength = min(65535 + 22, data.count)
+        let lowest = data.count - 22
         let startSearch = data.count - searchLength
 
-        for i in startSearch...(data.count - 22) {
-            if data[i] == 0x50 && data[i+1] == 0x4B &&
-               data[i+2] == 0x05 && data[i+3] == 0x06 {
-
-                let diskNumber = data.loadLEUInt16(at: i + 4)
-                let centralDirDisk = data.loadLEUInt16(at: i + 6)
-                let entriesOnDisk = data.loadLEUInt16(at: i + 8)
-                let totalEntries = data.loadLEUInt16(at: i + 10)
-                let centralDirSize = data.loadLEUInt32(at: i + 12)
-                let centralDirOffset = data.loadLEUInt32(at: i + 16)
-                let commentLength = data.loadLEUInt16(at: i + 20)
-
-                return EndOfCentralDirectory(
-                    signature: 0x06054b50,
-                    diskNumber: diskNumber,
-                    centralDirDisk: centralDirDisk,
-                    entriesOnDisk: entriesOnDisk,
-                    totalEntries: totalEntries,
-                    centralDirSize: centralDirSize,
-                    centralDirOffset: centralDirOffset,
-                    commentLength: commentLength,
-                    fileOffset: i
-                )
+        // 从文件尾部往前找，取最后一个签名合法且注释长度自洽的记录。
+        var fallback: Int?
+        var i = lowest
+        while i >= startSearch {
+            if data[i] == 0x50 && data[i + 1] == 0x4B &&
+               data[i + 2] == 0x05 && data[i + 3] == 0x06 {
+                let commentLength = Int(data.loadLEUInt16(at: i + 20))
+                if i + 22 + commentLength == data.count {
+                    return makeEndRecord(data: data, offset: i)
+                }
+                if i + 22 + commentLength <= data.count, fallback == nil {
+                    fallback = i
+                }
             }
+            i -= 1
+        }
+        guard let offset = fallback else { return nil }
+        return makeEndRecord(data: data, offset: offset)
+    }
+
+    private static func makeEndRecord(data: Data, offset: Int) -> EndOfCentralDirectory {
+        let commentLength = data.loadLEUInt16(at: offset + 20)
+
+        // ZIP64：EOCD 前一条 20 字节的 locator 指向 64 位记录，32 位字段全是 0xFFFF/0xFFFFFFFF。
+        let locatorOffset = offset - 20
+        if locatorOffset >= 0,
+           data.loadLEUInt32(at: locatorOffset) == 0x07064b50,
+           let record = readZip64Record(data: data, locatorOffset: locatorOffset) {
+            return EndOfCentralDirectory(
+                signature: 0x06054b50,
+                diskNumber: data.loadLEUInt16(at: offset + 4),
+                centralDirDisk: data.loadLEUInt16(at: offset + 6),
+                entriesOnDisk: Int(record.totalEntries),
+                totalEntries: Int(record.totalEntries),
+                centralDirSize: record.centralDirSize,
+                centralDirOffset: record.centralDirOffset,
+                commentLength: commentLength,
+                fileOffset: offset,
+                isZip64: true
+            )
         }
 
-        return nil
+        return EndOfCentralDirectory(
+            signature: 0x06054b50,
+            diskNumber: data.loadLEUInt16(at: offset + 4),
+            centralDirDisk: data.loadLEUInt16(at: offset + 6),
+            entriesOnDisk: Int(data.loadLEUInt16(at: offset + 8)),
+            totalEntries: Int(data.loadLEUInt16(at: offset + 10)),
+            centralDirSize: UInt64(data.loadLEUInt32(at: offset + 12)),
+            centralDirOffset: UInt64(data.loadLEUInt32(at: offset + 16)),
+            commentLength: commentLength,
+            fileOffset: offset,
+            isZip64: false
+        )
+    }
+
+    private static func readZip64Record(
+        data: Data,
+        locatorOffset: Int
+    ) -> (totalEntries: UInt64, centralDirSize: UInt64, centralDirOffset: UInt64)? {
+        guard locatorOffset + 20 <= data.count else { return nil }
+        let rawOffset = data.loadLEUInt64(at: locatorOffset + 8)
+        guard rawOffset <= UInt64(Int.max) else { return nil }
+        let recordOffset = Int(rawOffset)
+        guard recordOffset >= 0, recordOffset + 56 <= data.count,
+              data.loadLEUInt32(at: recordOffset) == 0x06064b50 else { return nil }
+
+        let totalEntries = data.loadLEUInt64(at: recordOffset + 32)
+        let centralDirSize = data.loadLEUInt64(at: recordOffset + 40)
+        let centralDirOffset = data.loadLEUInt64(at: recordOffset + 48)
+        return (totalEntries, centralDirSize, centralDirOffset)
     }
 
     private static func readCentralDirectoryImpl(from data: Data, eocd: EndOfCentralDirectory) throws -> [CentralDirectoryEntry] {
         var entries: [CentralDirectoryEntry] = []
 
-        var offset = Int(eocd.centralDirOffset)
-        let endOffset = offset + Int(eocd.centralDirSize)
+        guard eocd.centralDirOffset <= UInt64(Int.max),
+              eocd.centralDirSize <= UInt64(Int.max) else {
+            throw NSError(domain: "FastZip", code: -30, userInfo: [NSLocalizedDescriptionKey: "zip_err_central_dir_oob".localized])
+        }
+        let offset = Int(eocd.centralDirOffset)
+        let size = Int(eocd.centralDirSize)
+        guard offset >= 0, offset <= data.count, size <= data.count - offset else {
+            throw NSError(domain: "FastZip", code: -30, userInfo: [NSLocalizedDescriptionKey: "zip_err_central_dir_oob".localized])
+        }
+        let endOffset = offset + size
 
-        while offset < endOffset {
-            guard offset + 46 <= data.count else { break }
+        var cursor = offset
+        while cursor < endOffset {
+            guard cursor + 46 <= data.count else { break }
 
-            let signature = data.loadLEUInt32(at: offset)
+            let signature = data.loadLEUInt32(at: cursor)
             guard signature == 0x02014b50 else {
-                offset += 1
+                cursor += 1
                 continue
             }
 
-            let filenameLength = data.loadLEUInt16(at: offset + 28)
-            let extraFieldLength = data.loadLEUInt16(at: offset + 30)
-            let commentLength = data.loadLEUInt16(at: offset + 32)
+            let filenameLength = data.loadLEUInt16(at: cursor + 28)
+            let extraFieldLength = data.loadLEUInt16(at: cursor + 30)
+            let commentLength = data.loadLEUInt16(at: cursor + 32)
 
             let entrySize = 46 + Int(filenameLength) + Int(extraFieldLength) + Int(commentLength)
-            guard offset + entrySize <= data.count else { break }
+            guard cursor + entrySize <= data.count else { break }
 
-            let versionMadeBy = data.loadLEUInt16(at: offset + 4)
-            let versionNeeded = data.loadLEUInt16(at: offset + 6)
-            let flags = data.loadLEUInt16(at: offset + 8)
-            let compressionMethod = data.loadLEUInt16(at: offset + 10)
-            let lastModTime = data.loadLEUInt16(at: offset + 12)
-            let lastModDate = data.loadLEUInt16(at: offset + 14)
-            let crc32 = data.loadLEUInt32(at: offset + 16)
-            let compressedSize = data.loadLEUInt32(at: offset + 20)
-            let uncompressedSize = data.loadLEUInt32(at: offset + 24)
-            let diskNumberStart = data.loadLEUInt16(at: offset + 34)
-            let internalAttrs = data.loadLEUInt16(at: offset + 36)
-            let externalAttrs = data.loadLEUInt32(at: offset + 38)
-            let localHeaderOffset = data.loadLEUInt32(at: offset + 42)
+            let compressionMethod = data.loadLEUInt16(at: cursor + 10)
+            let crc32 = data.loadLEUInt32(at: cursor + 16)
+            var compressedSize = UInt64(data.loadLEUInt32(at: cursor + 20))
+            var uncompressedSize = UInt64(data.loadLEUInt32(at: cursor + 24))
+            var localHeaderOffset = UInt64(data.loadLEUInt32(at: cursor + 42))
 
-            let filenameStart = offset + 46
+            let filenameStart = cursor + 46
             let filenameData = data[filenameStart..<filenameStart+Int(filenameLength)]
             let filename = String(data: filenameData, encoding: .utf8) ?? ""
 
             let extraStart = filenameStart + Int(filenameLength)
-            let extraField = data[extraStart..<extraStart+Int(extraFieldLength)]
+            let extraField = Data(data[extraStart..<extraStart+Int(extraFieldLength)])
 
             let commentStart = extraStart + Int(extraFieldLength)
             let commentData = data[commentStart..<commentStart+Int(commentLength)]
             let comment = String(data: commentData, encoding: .utf8) ?? ""
 
-            let entry = CentralDirectoryEntry(
+            // ZIP64 扩展字段 0x0001 按 uncompressed / compressed / offset 的顺序补齐 64 位值。
+            if compressedSize == 0xFFFF_FFFF || uncompressedSize == 0xFFFF_FFFF || localHeaderOffset == 0xFFFF_FFFF {
+                if let zip64 = parseZip64Extra(extraField,
+                                               needsUncompressed: uncompressedSize == 0xFFFF_FFFF,
+                                               needsCompressed: compressedSize == 0xFFFF_FFFF,
+                                               needsOffset: localHeaderOffset == 0xFFFF_FFFF) {
+                    if let value = zip64.uncompressed { uncompressedSize = value }
+                    if let value = zip64.compressed { compressedSize = value }
+                    if let value = zip64.offset { localHeaderOffset = value }
+                }
+            }
+
+            entries.append(CentralDirectoryEntry(
                 signature: signature,
-                versionMadeBy: versionMadeBy,
-                versionNeeded: versionNeeded,
-                flags: flags,
+                versionMadeBy: data.loadLEUInt16(at: cursor + 4),
+                versionNeeded: data.loadLEUInt16(at: cursor + 6),
+                flags: data.loadLEUInt16(at: cursor + 8),
                 compressionMethod: compressionMethod,
-                lastModTime: lastModTime,
-                lastModDate: lastModDate,
+                lastModTime: data.loadLEUInt16(at: cursor + 12),
+                lastModDate: data.loadLEUInt16(at: cursor + 14),
                 crc32: crc32,
                 compressedSize: compressedSize,
                 uncompressedSize: uncompressedSize,
                 filenameLength: filenameLength,
                 extraFieldLength: extraFieldLength,
                 commentLength: commentLength,
-                diskNumberStart: diskNumberStart,
-                internalAttrs: internalAttrs,
-                externalAttrs: externalAttrs,
+                diskNumberStart: data.loadLEUInt16(at: cursor + 34),
+                internalAttrs: data.loadLEUInt16(at: cursor + 36),
+                externalAttrs: data.loadLEUInt32(at: cursor + 38),
                 localHeaderOffset: localHeaderOffset,
                 filename: filename,
                 extraField: extraField,
                 comment: comment
-            )
+            ))
 
-            entries.append(entry)
-            offset += entrySize
+            cursor += entrySize
         }
 
         return entries
+    }
+
+    private static func parseZip64Extra(
+        _ extra: Data,
+        needsUncompressed: Bool,
+        needsCompressed: Bool,
+        needsOffset: Bool
+    ) -> (uncompressed: UInt64?, compressed: UInt64?, offset: UInt64?)? {
+        var cursor = 0
+        while cursor + 4 <= extra.count {
+            let headerID = extra.loadLEUInt16(at: cursor)
+            let dataSize = Int(extra.loadLEUInt16(at: cursor + 2))
+            let dataStart = cursor + 4
+            guard dataStart + dataSize <= extra.count else { return nil }
+
+            if headerID == 0x0001 {
+                var field = dataStart
+                var result: (uncompressed: UInt64?, compressed: UInt64?, offset: UInt64?) = (nil, nil, nil)
+                if needsUncompressed, field + 8 <= dataStart + dataSize {
+                    result.uncompressed = extra.loadLEUInt64(at: field)
+                    field += 8
+                }
+                if needsCompressed, field + 8 <= dataStart + dataSize {
+                    result.compressed = extra.loadLEUInt64(at: field)
+                    field += 8
+                }
+                if needsOffset, field + 8 <= dataStart + dataSize {
+                    result.offset = extra.loadLEUInt64(at: field)
+                }
+                return result
+            }
+            cursor = dataStart + dataSize
+        }
+        return nil
     }
 
     private static func extractSingleEntryImpl(
         from data: Data,
         entry: CentralDirectoryEntry
     ) throws -> Data {
+        guard entry.localHeaderOffset <= UInt64(Int.max),
+              entry.compressedSize <= UInt64(Int.max) else {
+            throw NSError(domain: "FastZip", code: -10, userInfo: [NSLocalizedDescriptionKey: "zip_err_local_header_oob".localized])
+        }
         let localHeaderOffset = Int(entry.localHeaderOffset)
-        guard localHeaderOffset + 30 <= data.count else {
+        guard localHeaderOffset >= 0, localHeaderOffset <= data.count - 30 else {
             throw NSError(domain: "FastZip", code: -10, userInfo: [NSLocalizedDescriptionKey: "zip_err_local_header_oob".localized])
         }
 
@@ -520,8 +621,12 @@ final class FastZipArchive: NSObject, @unchecked Sendable {
         let dirPath = destPath.deletingLastPathComponent()
         try fileManager.createDirectory(at: dirPath, withIntermediateDirectories: true)
 
+        guard entry.localHeaderOffset <= UInt64(Int.max),
+              entry.compressedSize <= UInt64(Int.max) else {
+            throw NSError(domain: "FastZip", code: -10, userInfo: [NSLocalizedDescriptionKey: "zip_err_local_header_oob".localized])
+        }
         let localHeaderOffset = Int(entry.localHeaderOffset)
-        guard localHeaderOffset + 30 <= data.count else {
+        guard localHeaderOffset >= 0, localHeaderOffset <= data.count - 30 else {
             throw NSError(domain: "FastZip", code: -1, userInfo: [NSLocalizedDescriptionKey: "zip_err_local_header_oob".localized])
         }
 
@@ -566,6 +671,13 @@ final class FastZipArchive: NSObject, @unchecked Sendable {
     ) throws -> (localHeader: Data, centralHeader: Data) {
         guard let filenameData = filename.data(using: .utf8) else {
             throw NSError(domain: "FastZip", code: -7, userInfo: [NSLocalizedDescriptionKey: "zip_err_filename_encoding".localized])
+        }
+        // 这里只写传统 ZIP 头，超过 4GB 的条目或超长文件名会写坏包，直接报错而不是截断。
+        guard filenameData.count <= Int(UInt16.max),
+              compressedSize < 0xFFFF_FFFF,
+              uncompressedSize < 0xFFFF_FFFF,
+              offset < 0xFFFF_FFFF else {
+            throw NSError(domain: "FastZip", code: -8, userInfo: [NSLocalizedDescriptionKey: "zip_err_files_too_large".localized])
         }
 
         var filenameLen = UInt16(filenameData.count)

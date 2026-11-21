@@ -257,12 +257,12 @@
 "install_success_desc" = "Check your home screen, the app is installing...";
 "install_contact_author" = "Contact developer pxx917144686 if you encounter issues";
 "install_start_failed" = "Installation Failed to Start";
-"install_auto_started" = "✅ Installer launched...";
+"install_auto_started" = "Installer launched...";
 "install_manual_triggering" = "Manual installation triggered...";
-"install_manual_started" = "✅ Manual installation launched";
-"install_manual_failed" = "❌ Manual installation failed: ";
+"install_manual_started" = "Manual installation launched";
+"install_manual_failed" = "Manual installation failed: ";
 "retry_install" = "Retry Installation";
-"view_source_code" = "👉 View Source Code";
+"view_source_code" = "View Source Code";
 "file_size_x" = "File Size: %@";
 "file_saved_to" = "File saved to:";
 "preparing" = "Preparing...";
@@ -498,6 +498,9 @@
 "dc_done_detail" = "%d binaries decrypted, %d failed";
 "dc_err_no_appgroup" = "This app has no App Group entitlement, so decryption is unavailable. Sign it with application-groups included.";
 "dc_err_not_decryptable" = "Cannot decrypt: the main binary did not pass FairPlay.";
+"dc_err_entitlement" = "The kernel rejected mremap_encrypted (EPERM). Re-sign this build with the get-task-allow and dynamic-codesigning entitlements and run it on a device that allows FairPlay decryption.";
+"zip_err_central_dir_oob" = "ZIP central directory is outside the archive; the file is truncated or corrupt.";
+"zip_err_files_too_large" = "This entry needs ZIP64 (over 4 GB or name too long), which this writer does not support.";
 "dc_done_plain" = "Package was not encrypted; copied to Decrypt";
 "dc_err_space" = "Not enough space: %@ available, about %@ needed";
 "dc_err_busy" = "Another package is being decrypted. Wait for it to finish.";

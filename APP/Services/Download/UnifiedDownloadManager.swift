@@ -82,7 +82,8 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
     private func relativePath(for fullPath: String) -> String {
         let docsPath = documentsDirectory.path
-        if fullPath.hasPrefix(docsPath) {
+        if fullPath == docsPath { return "" }
+        if fullPath.hasPrefix(docsPath + "/") {
             return String(fullPath.dropFirst(docsPath.count + 1))
         }
         return (fullPath as NSString).lastPathComponent

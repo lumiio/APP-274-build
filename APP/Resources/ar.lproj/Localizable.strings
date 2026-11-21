@@ -245,12 +245,12 @@
 "install_success_desc" = "تحقق من الشاشة الرئيسية، التطبيق قيد التثبيت...";
 "install_contact_author" = "اتصل بالمطور pxx917144686 إذا واجهت مشكلات";
 "install_start_failed" = "فشل بدء التثبيت";
-"install_auto_started" = "✅ تم تشغيل المثبّت...";
+"install_auto_started" = "تم تشغيل المثبّت...";
 "install_manual_triggering" = "جارٍ تفعيل التثبيت اليدوي...";
-"install_manual_started" = "✅ تم بدء التثبيت اليدوي";
-"install_manual_failed" = "❌ فشل التثبيت اليدوي: ";
+"install_manual_started" = "تم بدء التثبيت اليدوي";
+"install_manual_failed" = "فشل التثبيت اليدوي: ";
 "retry_install" = "إعادة محاولة التثبيت";
-"view_source_code" = "👉 عرض الكود المصدري";
+"view_source_code" = "عرض الكود المصدري";
 "file_size_x" = "حجم الملف: %@";
 "file_saved_to" = "تم حفظ الملف في:";
 "preparing" = "جارٍ التحضير...";

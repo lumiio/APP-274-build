@@ -63,8 +63,9 @@ struct AccountSheetView: View {
 
     private var emptyAccountSection: some View {
         VStack(spacing: 20) {
-            Text("👤")
+            Image(systemName: "person.crop.circle")
                 .font(.system(size: 64))
+                .foregroundStyle(.secondary)
 
             VStack(spacing: 8) {
                 Text("sign_in_apple_id".localized)

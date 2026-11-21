@@ -245,12 +245,12 @@
 "install_success_desc" = "Sprawdź ekran główny, aplikacja jest instalowana...";
 "install_contact_author" = "W przypadku problemów skontaktuj się z programistą pxx917144686";
 "install_start_failed" = "Nie udało się rozpocząć instalacji";
-"install_auto_started" = "✅ Uruchomiono instalator...";
+"install_auto_started" = "Uruchomiono instalator...";
 "install_manual_triggering" = "Uruchamianie instalacji ręcznej...";
-"install_manual_started" = "✅ Uruchomiono instalację ręczną";
-"install_manual_failed" = "❌ Instalacja ręczna nie powiodła się: ";
+"install_manual_started" = "Uruchomiono instalację ręczną";
+"install_manual_failed" = "Instalacja ręczna nie powiodła się: ";
 "retry_install" = "Spróbuj zainstalować ponownie";
-"view_source_code" = "👉 Wyświetl kod źródłowy";
+"view_source_code" = "Wyświetl kod źródłowy";
 "file_size_x" = "Rozmiar pliku: %@";
 "file_saved_to" = "Plik zapisano w:";
 "preparing" = "Przygotowywanie...";

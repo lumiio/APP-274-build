@@ -245,12 +245,12 @@
 "install_success_desc" = "Перевірте головний екран, програма встановлюється...";
 "install_contact_author" = "Зверніться до розробника pxx917144686, якщо виникли проблеми";
 "install_start_failed" = "Не вдалося розпочати встановлення";
-"install_auto_started" = "✅ Установник запущено...";
+"install_auto_started" = "Установник запущено...";
 "install_manual_triggering" = "Запуск ручного встановлення...";
-"install_manual_started" = "✅ Ручне встановлення запущено";
-"install_manual_failed" = "❌ Ручне встановлення не вдалося: ";
+"install_manual_started" = "Ручне встановлення запущено";
+"install_manual_failed" = "Ручне встановлення не вдалося: ";
 "retry_install" = "Повторити встановлення";
-"view_source_code" = "👉 Переглянути вихідний код";
+"view_source_code" = "Переглянути вихідний код";
 "file_size_x" = "Розмір файлу: %@";
 "file_saved_to" = "Файл збережено в:";
 "preparing" = "Підготовка...";

@@ -245,12 +245,12 @@
 "install_success_desc" = "Pogledajte svoj početni zaslon, aplikacija se instalira...";
 "install_contact_author" = "U slučaju problema kontaktirajte programera pxx917144686";
 "install_start_failed" = "Instalaciju nije uspjelo pokrenuti";
-"install_auto_started" = "✅ Instalater je pokrenut...";
+"install_auto_started" = "Instalater je pokrenut...";
 "install_manual_triggering" = "Pokretanje ručne instalacije...";
-"install_manual_started" = "✅ Ručna instalacija je pokrenuta";
-"install_manual_failed" = "❌ Ručna instalacija nije uspjela: ";
+"install_manual_started" = "Ručna instalacija je pokrenuta";
+"install_manual_failed" = "Ručna instalacija nije uspjela: ";
 "retry_install" = "Ponovi instalaciju";
-"view_source_code" = "👉 Prikaži izvorni kod";
+"view_source_code" = "Prikaži izvorni kod";
 "file_size_x" = "Veličina datoteke: %@";
 "file_saved_to" = "Datoteka spremljena u:";
 "preparing" = "Priprema...";

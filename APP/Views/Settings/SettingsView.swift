@@ -195,8 +195,9 @@ struct SettingsView: View {
                 .contentShape(Rectangle())
             } else {
                 HStack(spacing: 16) {
-                    Text("👤")
+                    Image(systemName: "person.crop.circle.fill")
                         .font(.system(size: 64))
+                        .foregroundStyle(.secondary)
                         .frame(width: 64, height: 64)
 
                     VStack(alignment: .leading, spacing: 4) {
@@ -334,8 +335,9 @@ extension SettingsView {
                                     .strokeBorder(Color.primary.opacity(0.2), lineWidth: 1)
                             )
 
-                        Text("🎨")
+                        Image(systemName: "paintpalette.fill")
                             .font(.system(size: 14))
+                            .foregroundStyle(.secondary)
                     }
 
                     VStack(alignment: .leading, spacing: 2) {

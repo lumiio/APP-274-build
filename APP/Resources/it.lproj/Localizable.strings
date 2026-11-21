@@ -245,12 +245,12 @@
 "install_success_desc" = "Controlla la schermata Home, l'app si sta installando...";
 "install_contact_author" = "Contatta lo sviluppatore pxx917144686 se riscontri problemi";
 "install_start_failed" = "Impossibile avviare l'installazione";
-"install_auto_started" = "✅ Programma di installazione avviato...";
+"install_auto_started" = "Programma di installazione avviato...";
 "install_manual_triggering" = "Installazione manuale attivata...";
-"install_manual_started" = "✅ Installazione manuale avviata";
-"install_manual_failed" = "❌ Installazione manuale fallita: ";
+"install_manual_started" = "Installazione manuale avviata";
+"install_manual_failed" = "Installazione manuale fallita: ";
 "retry_install" = "Riprova installazione";
-"view_source_code" = "👉 Visualizza codice sorgente";
+"view_source_code" = "Visualizza codice sorgente";
 "file_size_x" = "Dimensione file: %@";
 "file_saved_to" = "File salvato in:";
 "preparing" = "Preparazione...";

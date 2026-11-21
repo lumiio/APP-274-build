@@ -245,12 +245,12 @@
 "install_success_desc" = "Kiểm tra màn hình chính của bạn, ứng dụng đang được cài đặt...";
 "install_contact_author" = "Nếu gặp sự cố, vui lòng liên hệ nhà phát triển pxx917144686";
 "install_start_failed" = "Không thể bắt đầu cài đặt";
-"install_auto_started" = "✅ Đã khởi chạy trình cài đặt...";
+"install_auto_started" = "Đã khởi chạy trình cài đặt...";
 "install_manual_triggering" = "Đang kích hoạt cài đặt thủ công...";
-"install_manual_started" = "✅ Đã bắt đầu cài đặt thủ công";
-"install_manual_failed" = "❌ Cài đặt thủ công thất bại: ";
+"install_manual_started" = "Đã bắt đầu cài đặt thủ công";
+"install_manual_failed" = "Cài đặt thủ công thất bại: ";
 "retry_install" = "Thử cài đặt lại";
-"view_source_code" = "👉 Xem mã nguồn";
+"view_source_code" = "Xem mã nguồn";
 "file_size_x" = "Kích thước tệp: %@";
 "file_saved_to" = "Đã lưu tệp vào:";
 "preparing" = "Đang chuẩn bị...";

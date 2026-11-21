@@ -256,12 +256,12 @@
 "install_success_desc" = "홈 화면을 확인하세요, 앱을 설치 중입니다...";
 "install_contact_author" = "문제가 있으면 개발자 pxx917144686에게 문의하세요";
 "install_start_failed" = "설치 시작 실패";
-"install_auto_started" = "✅ 설치 프로그램이 실행되었습니다...";
+"install_auto_started" = "설치 프로그램이 실행되었습니다...";
 "install_manual_triggering" = "수동 설치를 트리거하는 중...";
-"install_manual_started" = "✅ 수동 설치가 시작되었습니다";
-"install_manual_failed" = "❌ 수동 설치 실패: ";
+"install_manual_started" = "수동 설치가 시작되었습니다";
+"install_manual_failed" = "수동 설치 실패: ";
 "retry_install" = "설치 다시 시도";
-"view_source_code" = "👉 소스 코드 보기";
+"view_source_code" = "소스 코드 보기";
 "file_size_x" = "파일 크기: %@";
 "file_saved_to" = "파일 저장 위치:";
 "preparing" = "준비 중...";

@@ -28,6 +28,7 @@ enum FairPlayDecryptor {
         case badArchive(String)
         case noPayload
         case notDecryptable
+        case entitlement(String)
         case zipFailed(String)
         case notEnoughSpace(Int64, Int64)
         case cancelled
@@ -42,6 +43,8 @@ enum FairPlayDecryptor {
                 return "dc_err_no_binary".localized
             case .notDecryptable:
                 return "dc_err_not_decryptable".localized
+            case .entitlement(let detail):
+                return "dc_err_entitlement".localized + (detail.isEmpty ? "" : " (\(detail))")
             case .zipFailed(let detail):
                 return "dc_err_copy".localized(detail)
             case .cancelled:
@@ -51,6 +54,33 @@ enum FairPlayDecryptor {
                 let n = ByteCountFormatter.string(fromByteCount: needed, countStyle: .file)
                 return "dc_err_space".localized(f, n)
             }
+        }
+    }
+
+    /// 收集内核拒绝原因：mremap_encrypted 返回 EPERM 时给出可执行的重新签名提示，而不是笼统的“无法脱壳”。
+    private final class Diagnostics: @unchecked Sendable {
+        private let lock = NSLock()
+        private var lastMremap = ""
+        private var permissionDenied = false
+
+        func observe(_ text: String) {
+            guard text.contains("mremap") else { return }
+            lock.lock()
+            lastMremap = text
+            if text.contains("errno 1 ") || text.contains("Operation not permitted") {
+                permissionDenied = true
+            }
+            lock.unlock()
+        }
+
+        var mremapLine: String {
+            lock.lock(); defer { lock.unlock() }
+            return lastMremap
+        }
+
+        var isPermissionDenied: Bool {
+            lock.lock(); defer { lock.unlock() }
+            return permissionDenied
         }
     }
 
@@ -71,8 +101,12 @@ enum FairPlayDecryptor {
 
         let logHandle = makeDecryptLogHandle()
         defer { try? logHandle?.close() }
+        let diagnostics = Diagnostics()
         let emit: @Sendable (DecryptEvent) -> Void = { event in
             appendDecryptLog(logHandle, event)
+            if case .line(let text, _) = event {
+                diagnostics.observe(text)
+            }
             onEvent?(event)
         }
 
@@ -203,6 +237,9 @@ enum FairPlayDecryptor {
 
         guard decrypted > 0 else {
             emit(.line("main binary rejected by FairPlay", .failure))
+            if diagnostics.isPermissionDenied {
+                throw DecryptError.entitlement(diagnostics.mremapLine)
+            }
             throw DecryptError.notDecryptable
         }
 

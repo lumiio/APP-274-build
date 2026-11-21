@@ -245,12 +245,12 @@
 "install_success_desc" = "Periksa layar beranda, aplikasi sedang diinstal...";
 "install_contact_author" = "Jika mengalami masalah, hubungi pengembang pxx917144686";
 "install_start_failed" = "Gagal Memulai Instalasi";
-"install_auto_started" = "✅ Penginstal diluncurkan...";
+"install_auto_started" = "Penginstal diluncurkan...";
 "install_manual_triggering" = "Memicu instalasi manual...";
-"install_manual_started" = "✅ Instalasi manual dimulai";
-"install_manual_failed" = "❌ Instalasi manual gagal: ";
+"install_manual_started" = "Instalasi manual dimulai";
+"install_manual_failed" = "Instalasi manual gagal: ";
 "retry_install" = "Coba Instal Lagi";
-"view_source_code" = "👉 Lihat Kode Sumber";
+"view_source_code" = "Lihat Kode Sumber";
 "file_size_x" = "Ukuran Berkas: %@";
 "file_saved_to" = "Berkas disimpan ke:";
 "preparing" = "Menyiapkan...";

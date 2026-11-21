@@ -245,12 +245,12 @@
 "install_success_desc" = "Проверьте экран «Домой», приложение устанавливается...";
 "install_contact_author" = "Свяжитесь с разработчиком pxx917144686 при возникновении проблем";
 "install_start_failed" = "Не удалось начать установку";
-"install_auto_started" = "✅ Установщик запущен...";
+"install_auto_started" = "Установщик запущен...";
 "install_manual_triggering" = "Запуск ручной установки...";
-"install_manual_started" = "✅ Ручная установка запущена";
-"install_manual_failed" = "❌ Ручная установка не удалась: ";
+"install_manual_started" = "Ручная установка запущена";
+"install_manual_failed" = "Ручная установка не удалась: ";
 "retry_install" = "Повторить установку";
-"view_source_code" = "👉 Посмотреть исходный код";
+"view_source_code" = "Посмотреть исходный код";
 "file_size_x" = "Размер файла: %@";
 "file_saved_to" = "Файл сохранён в:";
 "preparing" = "Подготовка...";

@@ -247,10 +247,13 @@ final class SAPSigner: NSObject, ObservableObject, WKNavigationDelegate, WKScrip
             } else {
                 stage = "sap_stage_reuse_runtime".localized
             }
+            if !warm { stage = "sap_stage_loading_runtime".localized }
             try checkActive(id)
             armTimeout(id: id, seconds: timeoutSeconds, message: "sap_err_timeout_3min".localized)
             var values = arguments
             values["proxy"] = base.appendingPathComponent("proxy").absoluteString
+            stageIndex = 2
+            stage = "sap_stage_generate_signature".localized
             let result: String
             do {
                 result = try await withCheckedThrowingContinuation { continuation in
@@ -341,7 +344,8 @@ final class SAPSigner: NSObject, ObservableObject, WKNavigationDelegate, WKScrip
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.webView === webView, operationID != nil, let index = message.body as? Int, (1...2).contains(index) else { return }
         stageIndex = index
-        stage = index == 1 ? "sap_stage_loading_runtime".localized : title == "sap_stage_prepare_download".localized ? "sap_stage_generate_auth".localized : title == "sap_stage_verify_device".localized ? "sap_stage_finish_device_verify".localized : "sap_stage_generate_signature".localized
+        // 1 = 运行时就绪，2 = 正在生成签名；旧代码在这里拿阶段标题去和本地化后的文案比较，永远为假。
+        stage = index == 1 ? "sap_stage_loading_runtime".localized : "sap_stage_generate_signature".localized
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard webView === self.webView, terminalError == nil else { return }

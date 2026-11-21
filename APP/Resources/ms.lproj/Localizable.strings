@@ -245,12 +245,12 @@
 "install_success_desc" = "Semak skrin utama anda, aplikasi sedang dipasang...";
 "install_contact_author" = "Jika menghadapi masalah, sila hubungi pembangun pxx917144686";
 "install_start_failed" = "Gagal Memulakan Pemasangan";
-"install_auto_started" = "✅ Pemasang dilancarkan...";
+"install_auto_started" = "Pemasang dilancarkan...";
 "install_manual_triggering" = "Mencetuskan pemasangan manual...";
-"install_manual_started" = "✅ Pemasangan manual dimulakan";
-"install_manual_failed" = "❌ Pemasangan manual gagal: ";
+"install_manual_started" = "Pemasangan manual dimulakan";
+"install_manual_failed" = "Pemasangan manual gagal: ";
 "retry_install" = "Cuba Pasang Lagi";
-"view_source_code" = "👉 Lihat Kod Sumber";
+"view_source_code" = "Lihat Kod Sumber";
 "file_size_x" = "Saiz Fail: %@";
 "file_saved_to" = "Fail disimpan ke:";
 "preparing" = "Menyediakan...";

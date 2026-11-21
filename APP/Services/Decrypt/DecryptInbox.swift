@@ -42,8 +42,23 @@ struct IPAMetadata {
     let version: String
     let iconPNG: Data?
 
-    static func read(at url: URL) -> IPAMetadata? {
-        guard let data = try? Data(contentsOf: url, options: .alwaysMapped),
+    private static func iconBaseNames(from info: [String: Any]) -> [String] {
+        var names: [String] = []
+        if let icons = info["CFBundleIcons"] as? [String: Any],
+           let primary = icons["CFBundlePrimaryIcon"] as? [String: Any],
+           let files = primary["CFBundleIconFiles"] as? [String] {
+            names.append(contentsOf: files)
+        }
+        if let files = info["CFBundleIconFiles"] as? [String] {
+            names.append(contentsOf: files)
+        }
+        if let file = info["CFBundleIconFile"] as? String {
+            names.append(file)
+        }
+        return names.map { $0.lowercased() }
+    }
+
+    static func read(at url: URL) -> IPAMetadata? {        guard let data = try? Data(contentsOf: url, options: .alwaysMapped),
               let eocd = FastZipArchive.findEndOfCentralDirectory(in: data),
               let entries = try? FastZipArchive.readCentralDirectory(from: data, eocd: eocd),
               let infoEntry = entries.first(where: { entry in
@@ -65,12 +80,15 @@ struct IPAMetadata {
             ?? (info["CFBundleVersion"] as? String)
             ?? ""
 
+        let iconNames = Self.iconBaseNames(from: info)
         let iconEntry = entries
             .filter { entry in
                 let parts = entry.filename.split(separator: "/")
                 guard parts.count == 3, parts[0] == "Payload", parts[1].hasSuffix(".app") else { return false }
-                let name = parts[2].lowercased()
-                return name.hasPrefix("appicon") && name.hasSuffix(".png")
+                let file = parts[2].lowercased()
+                guard file.hasSuffix(".png") else { return false }
+                if iconNames.contains(where: { file.hasPrefix($0) }) { return true }
+                return file.hasPrefix("appicon") || file.hasPrefix("icon-")
             }
             .max(by: { $0.uncompressedSize < $1.uncompressedSize })
 
@@ -384,7 +402,7 @@ final class DecryptInboxStore: ObservableObject {
                 job.state = .completed
                 if let path = record.outputPath {
                     job.outputURL = URL(fileURLWithPath: path)
-                    job.outputSize = (try? FileManager.default.attributesOfItem(atPath: path)[.size] as? Int64) ?? 0
+                    job.outputSize = (try? FileManager.default.attributesOfItem(atPath: path)[.size] as? NSNumber)?.int64Value ?? 0
                 }
                 job.message = record.message
             } else {

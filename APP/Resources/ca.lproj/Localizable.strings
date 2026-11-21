@@ -245,12 +245,12 @@
 "install_success_desc" = "Mira la pantalla d'inici, s'està instal·lant l'app...";
 "install_contact_author" = "Si tens problemes, contacta amb el desenvolupador pxx917144686";
 "install_start_failed" = "No s'ha pogut iniciar la instal·lació";
-"install_auto_started" = "✅ S'ha iniciat l'instal·lador...";
+"install_auto_started" = "S'ha iniciat l'instal·lador...";
 "install_manual_triggering" = "S'està activant la instal·lació manual...";
-"install_manual_started" = "✅ S'ha iniciat la instal·lació manual";
-"install_manual_failed" = "❌ La instal·lació manual ha fallat: ";
+"install_manual_started" = "S'ha iniciat la instal·lació manual";
+"install_manual_failed" = "La instal·lació manual ha fallat: ";
 "retry_install" = "Reintenta la instal·lació";
-"view_source_code" = "👉 Mostra codi font";
+"view_source_code" = "Mostra codi font";
 "file_size_x" = "Mida del fitxer: %@";
 "file_saved_to" = "Fitxer desat a:";
 "preparing" = "S'està preparant...";

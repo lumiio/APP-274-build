@@ -245,12 +245,12 @@
 "install_success_desc" = "अपने होम स्क्रीन की जाँच करें, ऐप इंस्टॉल हो रहा है...";
 "install_contact_author" = "यदि आप समस्याओं का सामना करते हैं तो डेवलपर pxx917144686 से संपर्क करें";
 "install_start_failed" = "इंस्टॉलेशन शुरू करने में असफल";
-"install_auto_started" = "✅ इंस्टॉलर लॉन्च हो गया...";
+"install_auto_started" = "इंस्टॉलर लॉन्च हो गया...";
 "install_manual_triggering" = "मैन्युअल इंस्टॉलेशन ट्रिगर किया जा रहा है...";
-"install_manual_started" = "✅ मैन्युअल इंस्टॉलेशन शुरू हो गया";
-"install_manual_failed" = "❌ मैन्युअल इंस्टॉलेशन असफल: ";
+"install_manual_started" = "मैन्युअल इंस्टॉलेशन शुरू हो गया";
+"install_manual_failed" = "मैन्युअल इंस्टॉलेशन असफल: ";
 "retry_install" = "इंस्टॉलेशन पुनः प्रयास करें";
-"view_source_code" = "👉 स्रोत कोड देखें";
+"view_source_code" = "स्रोत कोड देखें";
 "file_size_x" = "फ़ाइल आकार: %@";
 "file_saved_to" = "फ़ाइल यहाँ सहेजी गई:";
 "preparing" = "तैयारी हो रही है...";

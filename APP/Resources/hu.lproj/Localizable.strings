@@ -245,12 +245,12 @@
 "install_success_desc" = "Ellenőrizze a kezdőképernyőt, az alkalmazás települ...";
 "install_contact_author" = "Kapcsolódjon a fejlesztővel: pxx917144686, ha problémákat tapasztal";
 "install_start_failed" = "Telepítés indítása sikertelen";
-"install_auto_started" = "✅ A telepítő elindult...";
+"install_auto_started" = "A telepítő elindult...";
 "install_manual_triggering" = "Manuális telepítés elindítása...";
-"install_manual_started" = "✅ Manuális telepítés elindítva";
-"install_manual_failed" = "❌ Manuális telepítés sikertelen: ";
+"install_manual_started" = "Manuális telepítés elindítva";
+"install_manual_failed" = "Manuális telepítés sikertelen: ";
 "retry_install" = "Telepítés újból";
-"view_source_code" = "👉 Forráskód megtekintése";
+"view_source_code" = "Forráskód megtekintése";
 "file_size_x" = "Fájl mérete: %@";
 "file_saved_to" = "Fájl mentve:";
 "preparing" = "Előkészítés...";

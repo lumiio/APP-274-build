@@ -1483,7 +1483,6 @@ extension AppStoreDownloadManager {
                         let sizeRatio = Double(sizeDiff) / Double(expectedSize)
                         if sizeRatio < 0.05 {
                             return URL(fileURLWithPath: path)
-                        } else {
                         }
                     } else {
                         return URL(fileURLWithPath: path)

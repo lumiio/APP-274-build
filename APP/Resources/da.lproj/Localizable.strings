@@ -245,12 +245,12 @@
 "install_success_desc" = "Tjek din startskærm, appen installeres...";
 "install_contact_author" = "Kontakt udvikler pxx917144686, hvis du støder på problemer";
 "install_start_failed" = "Kunne ikke starte installation";
-"install_auto_started" = "✅ Installationsprogrammet er startet...";
+"install_auto_started" = "Installationsprogrammet er startet...";
 "install_manual_triggering" = "Manuel installation udløses...";
-"install_manual_started" = "✅ Manuel installation startet";
-"install_manual_failed" = "❌ Manuel installation mislykkedes: ";
+"install_manual_started" = "Manuel installation startet";
+"install_manual_failed" = "Manuel installation mislykkedes: ";
 "retry_install" = "Prøv at installere igen";
-"view_source_code" = "👉 Se kildekode";
+"view_source_code" = "Se kildekode";
 "file_size_x" = "Filstørrelse: %@";
 "file_saved_to" = "Fil gemt i:";
 "preparing" = "Forbereder...";

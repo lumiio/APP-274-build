@@ -245,12 +245,12 @@
 "install_success_desc" = "Podívejte se na svou hlavní obrazovku, aplikace se instaluje...";
 "install_contact_author" = "V případě problémů kontaktujte vývojáře pxx917144686";
 "install_start_failed" = "Instalaci se nepodařilo spustit";
-"install_auto_started" = "✅ Instalátor spuštěn...";
+"install_auto_started" = "Instalátor spuštěn...";
 "install_manual_triggering" = "Spouští se ruční instalace...";
-"install_manual_started" = "✅ Ruční instalace spuštěna";
-"install_manual_failed" = "❌ Ruční instalace selhala: ";
+"install_manual_started" = "Ruční instalace spuštěna";
+"install_manual_failed" = "Ruční instalace selhala: ";
 "retry_install" = "Zkusit instalaci znovu";
-"view_source_code" = "👉 Zobrazit zdrojový kód";
+"view_source_code" = "Zobrazit zdrojový kód";
 "file_size_x" = "Velikost souboru: %@";
 "file_saved_to" = "Soubor byl uložen do:";
 "preparing" = "Příprava...";

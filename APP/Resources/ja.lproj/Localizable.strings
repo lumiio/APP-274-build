@@ -256,12 +256,12 @@
 "install_success_desc" = "ホーム画面を確認してください、アプリをインストール中です...";
 "install_contact_author" = "問題がある場合は開発者 pxx917144686 にお問い合わせください";
 "install_start_failed" = "インストールの開始に失敗しました";
-"install_auto_started" = "✅ インストーラを起動しました...";
+"install_auto_started" = "インストーラを起動しました...";
 "install_manual_triggering" = "手動インストールを開始しています...";
-"install_manual_started" = "✅ 手動インストールを開始しました";
-"install_manual_failed" = "❌ 手動インストール失敗: ";
+"install_manual_started" = "手動インストールを開始しました";
+"install_manual_failed" = "手動インストール失敗: ";
 "retry_install" = "インストールを再試行";
-"view_source_code" = "👉ソースコードを見る";
+"view_source_code" = "ソースコードを見る";
 "file_size_x" = "ファイルサイズ: %@";
 "file_saved_to" = "ファイルの保存先:";
 "preparing" = "準備中...";

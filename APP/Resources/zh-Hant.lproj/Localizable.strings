@@ -4,7 +4,7 @@
 
 "cancel" = "取消";
 "confirm" = "確定";
-"ok" = "👌";
+"ok" = "好";
 "done" = "完成";
 "back" = "返回";
 "save" = "儲存";
@@ -258,12 +258,12 @@
 "install_success_desc" = "請查看iPhone桌面，應用正在安裝中...";
 "install_contact_author" = "遇到問題請聯繫源代碼作者 pxx917144686";
 "install_start_failed" = "安裝啓動失敗";
-"install_auto_started" = "✅ 已啟動安裝程式...";
+"install_auto_started" = "已啟動安裝程式...";
 "install_manual_triggering" = "手動觸發安裝...";
-"install_manual_started" = "✅ 手動安裝已啟動";
-"install_manual_failed" = "❌ 手動安裝失敗: ";
+"install_manual_started" = "手動安裝已啟動";
+"install_manual_failed" = "手動安裝失敗: ";
 "retry_install" = "重試安裝";
-"view_source_code" = "👉看看源代碼";
+"view_source_code" = "看看源代碼";
 "file_size_x" = "檔案大小: %@";
 "file_saved_to" = "檔案已儲存到:";
 "preparing" = "準備中...";
@@ -498,6 +498,9 @@
 "dc_done_detail" = "已脫殼 %d 個二進制，%d 個失敗";
 "dc_err_no_appgroup" = "此 app 沒有 App Group 權限，無法脫殼。簽名時需要包含 application-groups entitlement。";
 "dc_err_not_decryptable" = "無法脫殼此包：主二進制未通過 FairPlay 校驗。";
+"dc_err_entitlement" = "核心拒絕了 mremap_encrypted（EPERM）。請用帶 get-task-allow 與 dynamic-codesigning 權限的憑證重新簽名，並在允許 FairPlay 脫殼的裝置上執行。";
+"zip_err_central_dir_oob" = "ZIP 中央目錄位於檔案範圍之外，安裝包可能被截斷或損毀。";
+"zip_err_files_too_large" = "此項目需要 ZIP64（超過 4GB 或檔名過長），目前打包器不支援。";
 "dc_done_plain" = "此包未加密，已複製";
 "dc_err_space" = "空間不足：可用 %@，需要約 %@";
 "dc_err_busy" = "另一個包正在脫殼，請等它結束";

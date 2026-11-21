@@ -16,7 +16,8 @@ enum MachOScanner {
     private static let lcEncryptionInfo: UInt32 = 0x21
     private static let lcEncryptionInfo64: UInt32 = 0x2C
 
-    private static let magicFat64: UInt32 = 0xBEBAFECA
+    private static let magicFat64: UInt32 = 0xCAFEBABF
+    private static let cpuTypeARM64: UInt32 = 0x0100_000C
 
     static func looksLikeMachO(_ header: Data) -> Bool {
         guard header.count >= 4 else { return false }
@@ -31,8 +32,11 @@ enum MachOScanner {
         guard let header = try? handle.read(upToCount: 8), header.count >= 8 else { return [] }
 
         let bigEndian = header.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }.byteSwapped
-        if bigEndian == magicFat || bigEndian == magicFat64 {
-            return scanFat(handle: handle)
+        if bigEndian == magicFat {
+            return scanFat(handle: handle, is64: false)
+        }
+        if bigEndian == magicFat64 {
+            return scanFat(handle: handle, is64: true)
         }
         let littleEndian = header.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
         if littleEndian == magic64 || littleEndian == magic32 {
@@ -43,19 +47,28 @@ enum MachOScanner {
         return []
     }
 
-    private static func scanFat(handle: FileHandle) -> [MachOEncryptionInfo] {
+    private static func scanFat(handle: FileHandle, is64: Bool) -> [MachOEncryptionInfo] {
         guard let countData = try? handle.read(upToCount: 4),
               countData.count == 4 else { return [] }
         let archCount = Int(countData.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }.byteSwapped)
         guard archCount > 0, archCount < 32 else { return [] }
 
+        // fat_arch 为 20 字节，fat_arch_64 为 32 字节；两种布局的 cputype 都在偏移 4。
+        let entrySize = is64 ? 32 : 20
         var offsets: [UInt64] = []
         for _ in 0..<archCount {
-            guard let entry = try? handle.read(upToCount: 20), entry.count == 20 else { break }
-            let offset = entry.withUnsafeBytes { raw -> UInt32 in
-                raw.loadUnaligned(fromByteOffset: 8, as: UInt32.self).byteSwapped
+            guard let entry = try? handle.read(upToCount: entrySize), entry.count == entrySize else { break }
+            let cputype = entry.withUnsafeBytes { raw in
+                raw.loadUnaligned(fromByteOffset: 4, as: UInt32.self).byteSwapped
             }
-            offsets.append(UInt64(offset))
+            let offset: UInt64 = entry.withUnsafeBytes { raw in
+                if is64 {
+                    return raw.loadUnaligned(fromByteOffset: 8, as: UInt64.self).byteSwapped
+                }
+                return UInt64(raw.loadUnaligned(fromByteOffset: 8, as: UInt32.self).byteSwapped)
+            }
+            guard cputype == cpuTypeARM64 else { continue }
+            offsets.append(offset)
         }
 
         var results: [MachOEncryptionInfo] = []
@@ -63,7 +76,8 @@ enum MachOScanner {
             var is64Slice = true
             if (try? handle.seek(toOffset: offset)) != nil,
                let magicData = try? handle.read(upToCount: 4), magicData.count == 4 {
-                let magic = magicData.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }.byteSwapped
+                // 切片是 arm64 小端，magic 直接按小端读，不要再做一次 byteSwapped。
+                let magic = magicData.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
                 guard magic == magic64 || magic == magic32 else { continue }
                 is64Slice = (magic == magic64)
             }
@@ -290,6 +304,16 @@ enum DecryptService {
             return record
         }
 
+        let scanResult = await Task.detached(priority: .userInitiated) {
+            DecryptService.scan(ipaPath: ipaPath)
+        }.value
+
+        if let scanResult {
+            record.appName = scanResult.appName
+            record.bundleIdentifier = scanResult.bundleIdentifier
+            record.binaryCount = scanResult.binaryCount
+            record.encryptedCount = scanResult.encryptedCount
+        }
         record.status = .pending
         record.message = "dc_pending_hint".localized
         return record

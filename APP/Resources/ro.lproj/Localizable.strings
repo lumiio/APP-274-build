@@ -245,12 +245,12 @@
 "install_success_desc" = "Verificați ecranul principal, aplicația se instalează...";
 "install_contact_author" = "Contactați dezvoltatorul pxx917144686 dacă întâmpinați probleme";
 "install_start_failed" = "Pornirea instalării a eșuat";
-"install_auto_started" = "✅ Instalatorul a fost lansat...";
+"install_auto_started" = "Instalatorul a fost lansat...";
 "install_manual_triggering" = "Instalare manuală declanșată...";
-"install_manual_started" = "✅ Instalare manuală lansată";
-"install_manual_failed" = "❌ Instalare manuală eșuată: ";
+"install_manual_started" = "Instalare manuală lansată";
+"install_manual_failed" = "Instalare manuală eșuată: ";
 "retry_install" = "Reîncercare instalare";
-"view_source_code" = "👉 Vizualizare cod sursă";
+"view_source_code" = "Vizualizare cod sursă";
 "file_size_x" = "Dimensiune fișier: %@";
 "file_saved_to" = "Fișier salvat la:";
 "preparing" = "Se pregătește...";

@@ -4,7 +4,7 @@
 
 "cancel" = "取消";
 "confirm" = "确定";
-"ok" = "👌";
+"ok" = "好";
 "done" = "完成";
 "back" = "返回";
 "save" = "保存";
@@ -258,12 +258,12 @@
 "install_success_desc" = "请查看iPhone桌面，应用正在安装中...";
 "install_contact_author" = "遇到问题请联系源代码作者 pxx917144686";
 "install_start_failed" = "安装启动失败";
-"install_auto_started" = "✅ 已启动安装程序...";
+"install_auto_started" = "已启动安装程序...";
 "install_manual_triggering" = "手动触发安装...";
-"install_manual_started" = "✅ 手动安装已启动";
-"install_manual_failed" = "❌ 手动安装失败: ";
+"install_manual_started" = "手动安装已启动";
+"install_manual_failed" = "手动安装失败: ";
 "retry_install" = "重试安装";
-"view_source_code" = "👉看看源代码";
+"view_source_code" = "看看源代码";
 "file_size_x" = "文件大小: %@";
 "file_saved_to" = "文件已保存到:";
 "preparing" = "准备中...";
@@ -498,6 +498,9 @@
 "dc_done_detail" = "已脱壳 %d 个二进制，%d 个失败";
 "dc_err_no_appgroup" = "此 app 没有 App Group 权限，无法脱壳。签名时需要包含 application-groups entitlement。";
 "dc_err_not_decryptable" = "无法脱壳此包：主二进制未通过 FairPlay 校验。";
+"dc_err_entitlement" = "内核拒绝了 mremap_encrypted（EPERM）。请用带 get-task-allow 与 dynamic-codesigning 权限的证书重新签名，并在允许 FairPlay 脱壳的设备上运行。";
+"zip_err_central_dir_oob" = "ZIP 中央目录位于文件范围之外，安装包可能被截断或损坏。";
+"zip_err_files_too_large" = "该条目需要 ZIP64（超过 4GB 或文件名过长），当前打包器不支持。";
 "dc_done_plain" = "此包未加密，已复制";
 "dc_err_space" = "空间不足：可用 %@，需要约 %@";
 "dc_err_busy" = "另一个包正在脱壳，请等它结束";

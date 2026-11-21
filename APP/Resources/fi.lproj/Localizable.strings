@@ -245,12 +245,12 @@
 "install_success_desc" = "Tarkita aloitusnäyttö, sovellusta asennetaan...";
 "install_contact_author" = "Ota yhteyttä kehittäjään pxx917144686, jos kohtaat ongelmia";
 "install_start_failed" = "Asennuksen aloittaminen epäonnistui";
-"install_auto_started" = "✅ Asennusohjelma käynnistetty...";
+"install_auto_started" = "Asennusohjelma käynnistetty...";
 "install_manual_triggering" = "Manuaalista asennusta käynnistetään...";
-"install_manual_started" = "✅ Manuaalinen asennus käynnistetty";
-"install_manual_failed" = "❌ Manuaalinen asennus epäonnistui: ";
+"install_manual_started" = "Manuaalinen asennus käynnistetty";
+"install_manual_failed" = "Manuaalinen asennus epäonnistui: ";
 "retry_install" = "Yritä asentaa uudelleen";
-"view_source_code" = "👉 Näytä lähdekoodi";
+"view_source_code" = "Näytä lähdekoodi";
 "file_size_x" = "Tiedoston koko: %@";
 "file_saved_to" = "Tiedosto tallennettu:";
 "preparing" = "Valmistellaan...";
