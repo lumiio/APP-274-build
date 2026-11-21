@@ -18,5 +18,5 @@
 - 界面里的 👤 / 🎨 文本表情换成 SF Symbols（person.crop.circle / paintpalette.fill）。
 - 删除 .DS_Store。
 
-## 未能验证的部分
-本机是 Linux，没有 Xcode，无法编译 UIKit/SwiftUI 工程；改动已过 tree-sitter 语法解析，但类型检查与真机行为需要在 macOS 上跑 `make` 确认。
+## 验证
+GitHub Actions（macos-15，Xcode 26.6）跑完整 `xcodebuild`，构建通过，产出未签名 APP.ipa（见本次交付）。真机行为（脱壳 / 安装 / 签名）仍需设备自测。
