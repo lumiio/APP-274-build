@@ -161,10 +161,11 @@ final class FastZipArchive: NSObject, @unchecked Sendable {
                 centralDirDisk: tailEOCD.centralDirDisk,
                 entriesOnDisk: tailEOCD.entriesOnDisk,
                 totalEntries: tailEOCD.totalEntries,
-                centralDirSize: UInt32(centralDirSize),
+                centralDirSize: UInt64(centralDirSize),
                 centralDirOffset: 0,
                 commentLength: tailEOCD.commentLength,
-                fileOffset: 0
+                fileOffset: 0,
+                isZip64: false
             )
             let existingEntries = try Self.readCentralDirectoryImpl(from: centralDirData, eocd: centralDirEOCD)
 
