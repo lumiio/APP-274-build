@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/statfs.h>
 #include <time.h>
 #include <unistd.h>
 #include <zlib.h>
@@ -27,6 +28,17 @@ static bool pread_full(int fd, void *buf, size_t n, off_t off) {
         p += r; n -= (size_t)r; off += r;
     }
     return true;
+}
+
+static ssize_t write_full(int fd, const void *buf, size_t n) {
+    const uint8_t *p = buf;
+    size_t off = 0;
+    while (off < n) {
+        ssize_t w = write(fd, p + off, n - off);
+        if (w < 0) { if (errno == EINTR) continue; return -1; }
+        off += (size_t)w;
+    }
+    return (ssize_t)off;
 }
 
 static int mkdirs(const char *path) {
@@ -87,7 +99,7 @@ int zip_extract_all(const char *zip_path, const char *dest_dir, char *err, size_
     int rc = 0;
     uint64_t p = 0;
     for (uint64_t i = 0; i < entries && rc == 0; i++) {
-        if (p + 46 > cd_size || rd32(cd + p) != 0x02014b50) { snprintf(err, errlen, "bad CD entry %llu", i); rc = -1; break; }
+        if (p + 46 > cd_size || rd32(cd + p) != 0x02014b50) { snprintf(err, errlen, "bad CD entry %llu", (unsigned long long)i); rc = -1; break; }
         const uint8_t *e = cd + p;
         uint16_t made_by = rd16(e + 4), method = rd16(e + 10);
         uint32_t crc = rd32(e + 16);
@@ -141,42 +153,91 @@ int zip_extract_all(const char *zip_path, const char *dest_dir, char *err, size_
             continue;
         }
 
+        // 解压前预检目标目录剩余空间（留 256MB 余量），避免解到一半才写满磁盘。
+        {
+            struct statfs fs;
+            if (statfs(dest_dir, &fs) == 0) {
+                uint64_t free_bytes = (uint64_t)fs.f_bavail * (uint64_t)fs.f_bsize;
+                if (free_bytes < usize + (256ull << 20)) {
+                    snprintf(err, errlen, "no space for %s: free %llu need %llu",
+                             name, (unsigned long long)free_bytes, (unsigned long long)usize);
+                    rc = -1; break;
+                }
+            }
+        }
+
         int ofd = open(out, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, (mode & 0777) | 0600);
         if (ofd < 0) { snprintf(err, errlen, "create %s: %s", out, strerror(errno)); rc = -1; break; }
         uLong c = crc32(0, Z_NULL, 0);
         uint64_t remaining = csize, pos = data, written = 0;
+        char reason[256] = {0};
+
         if (method == 0) {
             while (remaining) {
                 size_t n = remaining > CHUNK ? CHUNK : (size_t)remaining;
-                if (!pread_full(fd, in, n, (off_t)pos)) { rc = -1; break; }
+                if (!pread_full(fd, in, n, (off_t)pos)) {
+                    snprintf(reason, sizeof reason, "read: %s", strerror(errno)); rc = -1; break;
+                }
                 c = crc32(c, in, (uInt)n);
-                if (write(ofd, in, n) != (ssize_t)n) { rc = -1; break; }
+                if (write_full(ofd, in, n) < 0) {
+                    snprintf(reason, sizeof reason, "write: %s", strerror(errno)); rc = -1; break;
+                }
                 remaining -= n; pos += n; written += n;
             }
         } else {
             z_stream zs; memset(&zs, 0, sizeof zs);
-            inflateInit2(&zs, -MAX_WBITS);
-            int zr = Z_OK;
-            while (zr != Z_STREAM_END && rc == 0) {
-                if (zs.avail_in == 0) {
-                    if (!remaining) { rc = -1; break; }
-                    size_t n = remaining > CHUNK ? CHUNK : (size_t)remaining;
-                    if (!pread_full(fd, in, n, (off_t)pos)) { rc = -1; break; }
-                    zs.next_in = in; zs.avail_in = (uInt)n; remaining -= n; pos += n;
+            int zi = inflateInit2(&zs, -MAX_WBITS);
+            if (zi != Z_OK) {
+                snprintf(reason, sizeof reason, "inflate init %d", zi);
+                inflateEnd(&zs); rc = -1;
+            } else {
+                int stream_done = 0;
+                int zr = Z_OK;
+                while (rc == 0 && !stream_done) {
+                    if (zs.avail_in == 0 && remaining > 0) {
+                        size_t n = remaining > CHUNK ? CHUNK : (size_t)remaining;
+                        if (!pread_full(fd, in, n, (off_t)pos)) {
+                            snprintf(reason, sizeof reason, "read: %s", strerror(errno)); rc = -1; break;
+                        }
+                        zs.next_in = in; zs.avail_in = (uInt)n; remaining -= n; pos += n;
+                    }
+                    zs.next_out = outb; zs.avail_out = CHUNK;
+                    zr = inflate(&zs, Z_NO_FLUSH);
+                    if (zr == Z_STREAM_END) {
+                        stream_done = 1;
+                    } else if (zr == Z_DATA_ERROR || zr == Z_NEED_DICT) {
+                        snprintf(reason, sizeof reason, "inflate data error %d: %s", zr, zs.msg ? zs.msg : "");
+                        rc = -1; break;
+                    } else if (zr == Z_BUF_ERROR) {
+                        // 输入耗尽、输出也没进展才是真截断；缓冲满属于可恢复状态。
+                        if (zs.avail_in == 0 && remaining == 0 && zs.avail_out == CHUNK) {
+                            snprintf(reason, sizeof reason, "truncated stream: deflate ended before its end marker");
+                            rc = -1; break;
+                        }
+                    }
+                    size_t have = CHUNK - zs.avail_out;
+                    if (have) {
+                        c = crc32(c, outb, (uInt)have);
+                        if (write_full(ofd, outb, have) < 0) {
+                            snprintf(reason, sizeof reason, "write: %s", strerror(errno)); rc = -1; break;
+                        }
+                        written += have;
+                    }
                 }
-                zs.next_out = outb; zs.avail_out = CHUNK;
-                zr = inflate(&zs, Z_NO_FLUSH);
-                if (zr != Z_OK && zr != Z_STREAM_END) { rc = -1; break; }
-                size_t have = CHUNK - zs.avail_out;
-                c = crc32(c, outb, (uInt)have);
-                if (have && write(ofd, outb, have) != (ssize_t)have) { rc = -1; break; }
-                written += have;
+                inflateEnd(&zs);
             }
-            inflateEnd(&zs);
         }
         close(ofd);
-        if (rc == 0 && (written != usize || c != crc)) { snprintf(err, errlen, "crc/size mismatch: %s", name); rc = -1; }
-        else if (rc != 0) snprintf(err, errlen, "extract failed: %s", name);
+        if (rc == 0 && written != usize) {
+            snprintf(err, errlen, "size mismatch: %s (wrote %llu expected %llu)", name,
+                     (unsigned long long)written, (unsigned long long)usize);
+            rc = -1;
+        } else if (rc == 0 && c != crc) {
+            snprintf(err, errlen, "crc mismatch: %s (got %08x want %08x)", name, (unsigned)c, crc);
+            rc = -1;
+        } else if (rc != 0) {
+            snprintf(err, errlen, "extract failed: %s (%s)", name, reason[0] ? reason : "unknown");
+        }
         chmod(out, (mode & 0777) | 0600);
     }
     free(in); free(outb); free(cd); close(fd);

@@ -20,3 +20,14 @@
 
 ## 验证
 GitHub Actions（macos-15，Xcode 26.6）跑完整 `xcodebuild`，构建通过，产出未签名 APP.ipa（见本次交付）。真机行为（脱壳 / 安装 / 签名）仍需设备自测。
+
+## 第二轮：C 端解包（zipio.c）健壮性与诊断
+真机 Sky 0.35.1（2.25GB）脱壳在 `UIPackedAtlas2.ktx7` 解包失败，原代码只抛 `extract failed: <文件名>`，不带任何根因。改造 `zip_extract_all`：
+1. inflate 输入耗尽后不再直接 break：继续让 inflate 吐完直到 STREAM_END；`Z_BUF_ERROR` 区分为可恢复（缓冲满）与真截断（输入/输出均无进展），后者才报错。
+2. 读 / 写 / inflate 失败全部带上根因：`read: <errno>`、`write: <errno>`、`inflate data error <code>: <zlib msg>`、`truncated stream`。
+3. 写文件短写不再当成失败，新增 `write_full` 循环重试（含 EINTR）。
+4. 解压前 `statfs` 预检剩余空间（留 256MB 余量），空间不足直接报 `no space: free X need Y`，避免解到一半写满磁盘。
+5. 校验失败拆分文案：`size mismatch: 写了 X 期望 Y`、`crc mismatch: 得到 A 期望 B`，不再笼统的 crc/size mismatch。
+6. 修 `%llu` 对 uint64_t 的格式警告。
+
+回归：合成 deflate/store/目录包解压 MD5 全部一致；截断包报 `no EOCD`，损坏字节报 `crc mismatch` 带期望值与实际值。真机上若再次失败，日志会直接标明是读错误、写错误、流截断、CRC 不符还是磁盘空间不足。
