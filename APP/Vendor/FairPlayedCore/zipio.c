@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
-#include <sys/statfs.h>
+#include <sys/statvfs.h>
 #include <time.h>
 #include <unistd.h>
 #include <zlib.h>
@@ -155,8 +155,8 @@ int zip_extract_all(const char *zip_path, const char *dest_dir, char *err, size_
 
         // 解压前预检目标目录剩余空间（留 256MB 余量），避免解到一半才写满磁盘。
         {
-            struct statfs fs;
-            if (statfs(dest_dir, &fs) == 0) {
+            struct statvfs fs;
+            if (statvfs(dest_dir, &fs) == 0) {
                 uint64_t free_bytes = (uint64_t)fs.f_bavail * (uint64_t)fs.f_bsize;
                 if (free_bytes < usize + (256ull << 20)) {
                     snprintf(err, errlen, "no space for %s: free %llu need %llu",
