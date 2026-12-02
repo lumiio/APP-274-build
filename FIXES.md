@@ -31,3 +31,6 @@ GitHub Actions（macos-15，Xcode 26.6）跑完整 `xcodebuild`，构建通过�
 6. 修 `%llu` 对 uint64_t 的格式警告。
 
 回归：合成 deflate/store/目录包解压 MD5 全部一致；截断包报 `no EOCD`，损坏字节报 `crc mismatch` 带期望值与实际值。真机上若再次失败，日志会直接标明是读错误、写错误、流截断、CRC 不符还是磁盘空间不足。
+
+## 第二轮 CI 验证
+GitHub Actions（macos-latest，Xcode 26.6）完整 `xcodebuild` 构建通过（run 46775908684），产出未签名 APP.ipa。中途一处 `sys/statfs.h` 在 iOS SDK 缺失，已改为跨平台的 `sys/statvfs.h`。真机脱壳行为仍需设备自测；若 Sky 大包再次解包失败，请把脱壳台实时日志里括号内的根因发回。
